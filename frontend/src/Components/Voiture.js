@@ -4,6 +4,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faSave, faUndo, faEdit } from '@fortawesome/free-solid-svg-icons';
 import { useParams } from 'react-router-dom';
 import axios from 'axios';
+import MyToast from './MyToast';
 
 class Voiture extends Component {
   constructor(props) {
@@ -15,7 +16,8 @@ class Voiture extends Component {
       couleur: '',
       immatricule: '',
       annee: '',
-      prix: ''
+      prix: '',
+      show: false
     };
   }
 
@@ -60,23 +62,27 @@ class Voiture extends Component {
       // Edit mode - PUT request
       axios.put(`http://localhost:8086/api/voitures/${this.state.id}`, voiture)
         .then(response => {
-          alert('Voiture modifiée avec succès');
-          this.resetVoiture();
+          this.setState({ show: true });
+          setTimeout(() => {
+            this.setState({ show: false });
+            this.resetVoiture();
+          }, 3000);
         })
         .catch(error => {
           console.error('Erreur lors de la modification de la voiture:', error);
-          alert('Erreur lors de la modification de la voiture');
         });
     } else {
       // Create mode - POST request
       axios.post('http://localhost:8086/api/voitures', voiture)
         .then(response => {
-          alert('Voiture enregistrée avec succès');
-          this.resetVoiture();
+          this.setState({ show: true });
+          setTimeout(() => {
+            this.setState({ show: false });
+            this.resetVoiture();
+          }, 3000);
         })
         .catch(error => {
           console.error('Erreur lors de l\'enregistrement de la voiture:', error);
-          alert('Erreur lors de l\'enregistrement de la voiture');
         });
     }
   };
@@ -89,7 +95,8 @@ class Voiture extends Component {
       couleur: '',
       immatricule: '',
       annee: '',
-      prix: ''
+      prix: '',
+      show: false
     });
   };
 
@@ -100,11 +107,15 @@ class Voiture extends Component {
   };
 
   render() {
-    const { marque, modele, couleur, immatricule, annee, prix, id } = this.state;
+    const { marque, modele, couleur, immatricule, annee, prix, id, show } = this.state;
     const isEditMode = id !== null;
 
     return (
-      <Card bg="dark" text="white" className="mt-3">
+      <>
+        <MyToast show={show} type="success">
+          {isEditMode ? 'Voiture modifiée avec succès' : 'Voiture enregistrée avec succès'}
+        </MyToast>
+        <Card bg="dark" text="white" className="mt-3">
         <Card.Header>
           <FontAwesomeIcon icon={isEditMode ? faEdit : faSave} /> {isEditMode ? 'Modifier Voiture' : 'Ajouter Voiture'}
         </Card.Header>
@@ -212,6 +223,7 @@ class Voiture extends Component {
           </Form>
         </Card.Body>
       </Card>
+      </>
     );
   }
 }

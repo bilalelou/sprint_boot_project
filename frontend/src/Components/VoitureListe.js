@@ -4,12 +4,14 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faList, faEdit, faTrash } from '@fortawesome/free-solid-svg-icons';
 import { Link } from 'react-router-dom';
 import axios from 'axios';
+import MyToast from './MyToast';
 
 class VoitureListe extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      voitures: []
+      voitures: [],
+      show: false
     };
   }
 
@@ -29,7 +31,8 @@ class VoitureListe extends Component {
     if (confirmDelete) {
       axios.delete(`http://localhost:8086/api/voitures/${voitureId}`)
         .then(response => {
-          alert('Voiture supprimée avec succès');
+          this.setState({ show: true });
+          setTimeout(() => this.setState({ show: false }), 3000);
           // Update state by filtering out the deleted car
           this.setState({
             voitures: this.state.voitures.filter(voiture => voiture.id !== voitureId)
@@ -43,10 +46,14 @@ class VoitureListe extends Component {
   };
 
   render() {
-    const { voitures } = this.state;
+    const { voitures, show } = this.state;
 
     return (
-      <Card bg="dark" text="white" className="mt-3">
+      <>
+        <MyToast show={show} type="danger">
+          Voiture supprimée avec succès
+        </MyToast>
+        <Card bg="dark" text="white" className="mt-3">
         <Card.Header>
           <FontAwesomeIcon icon={faList} /> Liste des Voitures
         </Card.Header>
@@ -105,6 +112,7 @@ class VoitureListe extends Component {
           </Table>
         </Card.Body>
       </Card>
+      </>
     );
   }
 }
